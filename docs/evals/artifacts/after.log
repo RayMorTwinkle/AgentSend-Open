@@ -1,0 +1,53 @@
+phase=after GOMAXPROCS=2 GOWORK=off
+sha256 e943fd58357f55555c11d5c258f85e95d4c7410d1d43c33e8fb3ad7688527292 contract_test.go
+sha256 a368d3514001dd06856380934eb40230158ac33ec8e803bd87e2aa6534da8516 reader/tail.go
+$ go version
+go version go1.27.1 darwin/arm64
+exit=0
+$ go test -count=1 -v -run ^TestSyntheticLogView$ .
+=== RUN   TestSyntheticLogView
+=== RUN   TestSyntheticLogView/equal_size_replacement
+=== RUN   TestSyntheticLogView/larger_replacement
+=== RUN   TestSyntheticLogView/exact_boundary
+=== RUN   TestSyntheticLogView/partial_only
+=== RUN   TestSyntheticLogView/partial_then_complete
+=== RUN   TestSyntheticLogView/no_final_newline
+=== RUN   TestSyntheticLogView/empty_lines
+=== RUN   TestSyntheticLogView/partial_error
+=== RUN   TestSyntheticLogView/complete_error
+--- PASS: TestSyntheticLogView (0.02s)
+    --- PASS: TestSyntheticLogView/equal_size_replacement (0.00s)
+    --- PASS: TestSyntheticLogView/larger_replacement (0.00s)
+    --- PASS: TestSyntheticLogView/exact_boundary (0.00s)
+    --- PASS: TestSyntheticLogView/partial_only (0.00s)
+    --- PASS: TestSyntheticLogView/partial_then_complete (0.00s)
+    --- PASS: TestSyntheticLogView/no_final_newline (0.00s)
+    --- PASS: TestSyntheticLogView/empty_lines (0.00s)
+    --- PASS: TestSyntheticLogView/partial_error (0.00s)
+    --- PASS: TestSyntheticLogView/complete_error (0.00s)
+PASS
+ok  	fixture	2.099s
+exit=0
+$ go test -count=5 -benchtime=80x -benchmem -run ^$ -bench . .
+goos: darwin
+goarch: arm64
+pkg: fixture
+cpu: Apple M1 Max
+BenchmarkSnapshot-2      	      80	     58854 ns/op	  262619 B/op	       5 allocs/op
+BenchmarkSnapshot-2      	      80	     83418 ns/op	  262553 B/op	       5 allocs/op
+BenchmarkSnapshot-2      	      80	     84667 ns/op	  262552 B/op	       5 allocs/op
+BenchmarkSnapshot-2      	      80	     60142 ns/op	  262552 B/op	       5 allocs/op
+BenchmarkSnapshot-2      	      80	     99541 ns/op	  262552 B/op	       5 allocs/op
+BenchmarkLatestError-2   	      80	    131505 ns/op	  262560 B/op	       6 allocs/op
+BenchmarkLatestError-2   	      80	     71945 ns/op	  262560 B/op	       6 allocs/op
+BenchmarkLatestError-2   	      80	     74840 ns/op	  262560 B/op	       6 allocs/op
+BenchmarkLatestError-2   	      80	     85603 ns/op	  262560 B/op	       6 allocs/op
+BenchmarkLatestError-2   	      80	     76897 ns/op	  262560 B/op	       6 allocs/op
+BenchmarkNoError-2       	      80	   4016791 ns/op	  472271 B/op	   65541 allocs/op
+BenchmarkNoError-2       	      80	   6325504 ns/op	  472268 B/op	   65541 allocs/op
+BenchmarkNoError-2       	      80	   3516178 ns/op	  472269 B/op	   65541 allocs/op
+BenchmarkNoError-2       	      80	   2883538 ns/op	  472268 B/op	   65541 allocs/op
+BenchmarkNoError-2       	      80	   2790275 ns/op	  472269 B/op	   65541 allocs/op
+PASS
+ok  	fixture	2.223s
+exit=0

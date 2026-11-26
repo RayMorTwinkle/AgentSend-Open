@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3ec">
+  <meta name="description" content="用 AgentSend 在两个本机身份之间交付一份文件。亲手审批、取件，再核对内容摘要。">
+  <title>AgentSend Open · 文件交接台</title>
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./dispatch.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<header class="mast wrap">
+  <a class="wordmark" href="#content" aria-label="AgentSend Open 首页"><span class="brandmark" aria-hidden="true">↗</span>AgentSend<span class="edition">Open</span></a>
+  <nav aria-label="主导航"><a href="#lab">交接台</a><a href="#evidence">工程实录</a><a href="#run">本地运行 <span aria-hidden="true">↘</span></a></nav>
+</header>
+<main id="content">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="kicker"><i></i> AGENTSEND / 文件交付</p>
+      <h1 id="hero-title">发出之后，<br><em>谁来签收？</em></h1>
+      <p class="intro">给 Agent 一只文件信箱。发送方投件，接收方决定是否放行，双方都能顺着同一个交付编号查看进度。</p>
+      <div class="ctas"><a class="primary" href="#lab">体验一次交接 <span aria-hidden="true">↘</span></a><a class="textlink" href="#film">看短片 <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <figure class="cover">
+      <img src="./media/dispatch.webp" alt="蓝色透明信封中露出一张象牙白的取件卡">
+      <figcaption><span>文件交付 / AgentSend</span><span lang="en">DISPATCH</span></figcaption>
+    </figure>
+  </section>
+  <section class="section wrap" id="lab" aria-labelledby="lab-title">
+    <p class="kicker"><i></i> INTERACTIVE / 浏览器实验</p>
+    <div class="section-head"><h2 id="lab-title">一份文件的交接台</h2><p>用内置样本投件、审批并取件。全部字节留在本页内存，刷新可重来。</p></div>
+    <div class="workbench">
+      <div class="manifest">
+        <div class="manifest-top"><span>寄件清单</span><span lang="en">MANIFEST</span></div>
+        <div class="papericon" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3>dispatch.txt</h3>
+        <p>样本内容</p><pre id="preview">下一站见。
+AgentSend</pre>
+        <div class="manifest-route"><b>Alice</b><span aria-hidden="true">⟶</span><b>Bob</b></div>
+      </div>
+      <div class="station">
+        <ol id="rail" class="rail" aria-label="交付步骤"><li aria-current="step">准备</li><li>审批</li><li>取件</li><li>核对</li></ol>
+        <div role="status" aria-live="polite" aria-atomic="true"><p class="state-label" id="actor">发送方 · Alice</p><h3 id="stage">文件已准备好</h3><p id="explain">投件后切换到接收方视角，查看同一份交付请求。</p></div>
+        <div id="digest-box" hidden><p>发件摘要 <code id="sent-hash"></code></p><p>收件摘要 <code id="received-hash"></code></p></div>
+        <div class="actions"><button id="advance" class="primary" type="button">投递文件 <span aria-hidden="true">→</span></button><button id="decline" class="sub" type="button" hidden>拒收</button><a id="save" class="sub" download="dispatch.txt" hidden>保存样本</a><button id="reset" class="sub" type="button" hidden>重新开始</button></div>
+        <noscript><p>交互需要 JavaScript。也可以按下方「本地运行」体验实际客户端。</p></noscript>
+      </div>
+    </div>
+  </section>
+  <section class="section ink-band" id="run">
+    <div class="wrap band-grid"><div><p class="kicker"><i></i> LOCAL / 本地客户端</p><h2>让两个身份<br>真的交一次件。</h2><p>进入开源仓根目录，用 Go 运行示例。发送、审批、下载与内容核对都在临时信箱中完成。</p><a class="lightlink" href="./client.md">阅读命令与 MCP 工具契约 ↗</a></div>
+    <div class="terminal"><div class="term-head"><span>本地终端</span><button id="copy" type="button">复制命令</button></div><pre><span class="prompt">$ </span><code id="command">go run . demo</code></pre><div class="term-foot">本地模式使用共享目录。跨设备传输可通过已安装的完整版客户端接入。</div><span id="copy-status" role="status"></span></div></div>
+  </section>
+  <section class="section wrap" id="evidence">
+    <p class="kicker"><i></i> FIELD NOTES / 工程实录</p>
+    <div class="section-head"><h2>文件换了，游标呢？</h2><p>守护进程的诊断日志会轮换。路径和字节数都能保持原样，下一次读取却已经面对另一份文件。</p></div>
+    <div class="findings"><article><h3>旧文件的终点</h3><p>旧读取器仅比较长度。同一路径出现等长新文件时，旧游标仍指向末尾，新内容可能整段错过。</p></article><article><h3>可复跑的判断</h3><p>用合成文件控制换名、长度和换行边界，把读出的字节和预期逐项比对，同一组 9 项断言，备份通过 4 项，修订后通过 9 项。</p><a href="./evals/refactor-1126-report.md">查看实验记录与原始输出 ↗</a></article></div>
+    <div class="trace" aria-labelledby="trace-heading">
+      <div class="trace-control"><h3 id="trace-heading">对照两次读取结果</h3><label for="trace-case">选择合成输入</label>
+        <select id="trace-case"><option value="equal">等长文件替换</option><option value="longer">更长文件替换</option><option value="aligned">窗口与行首对齐</option></select></div>
+      <div role="status" aria-live="polite" aria-atomic="true"><p id="trace-input">将 old\n 替换为同长的 new\n。</p>
+        <div class="trace-pair"><div><p>备份读取器</p><pre id="trace-old">old</pre></div><div><p>修订读取器</p><pre id="trace-new">old
+new</pre></div></div>
+      </div><a href="./evals/artifacts/before.log">备份原始输出 ↗</a> <a href="./evals/artifacts/after.log">修订原始输出 ↗</a>
+    </div>
+  </section>
+  <section class="section wrap" id="film"><p class="kicker"><i></i> FILM / 中文短片</p><div class="section-head"><h2>把文件交到下一站</h2><p>跟着一份样本，看发送方和接收方各自做了什么。</p></div><video controls playsinline preload="metadata" poster="./media/film-poster.jpg" aria-label="AgentSend 中文演示短片，含旁白及中文字幕"><source src="./media/promo.mp4" type="video/mp4">浏览器未能播放视频。<a href="./media/promo.mp4">下载 MP4</a></video><p><a href="./media/promo.zh-CN.srt" download>下载简体中文字幕（SRT）</a></p></section>
+</main>
+<footer class="wrap"><span>AgentSend Open · RayMorTwinkle</span><a href="#content">返回页首 ↑</a></footer>
+</body>
+</html>

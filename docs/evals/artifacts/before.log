@@ -1,0 +1,60 @@
+phase=before GOMAXPROCS=2 GOWORK=off
+sha256 e943fd58357f55555c11d5c258f85e95d4c7410d1d43c33e8fb3ad7688527292 contract_test.go
+sha256 c6c6bf04a30dae48ad0675831cb0eca588935dd35acde966731d185b132f3aa2 reader/adapter.go
+sha256 52e1dced6809142ea59139ae5383ea7bfe49f2a2d47b7776f3f6465dbfbfb812 reader/tail.go
+$ go version
+go version go1.27.1 darwin/arm64
+exit=0
+$ go test -count=1 -v -run ^TestSyntheticLogView$ .
+=== RUN   TestSyntheticLogView
+=== RUN   TestSyntheticLogView/equal_size_replacement
+    contract_test.go:65: stream = "old\n", want "old\nnew\n"
+=== RUN   TestSyntheticLogView/larger_replacement
+    contract_test.go:65: stream = "old\nadditional\n", want "old\nnew\nadditional\n"
+=== RUN   TestSyntheticLogView/exact_boundary
+    contract_test.go:83: output differs: got 262138 bytes, want 262144
+=== RUN   TestSyntheticLogView/partial_only
+    contract_test.go:83: output differs: got 262145 bytes, want 0
+=== RUN   TestSyntheticLogView/partial_then_complete
+=== RUN   TestSyntheticLogView/no_final_newline
+=== RUN   TestSyntheticLogView/empty_lines
+=== RUN   TestSyntheticLogView/partial_error
+    contract_test.go:97: error line differs: got 262137 bytes, want 0
+=== RUN   TestSyntheticLogView/complete_error
+--- FAIL: TestSyntheticLogView (1.01s)
+    --- FAIL: TestSyntheticLogView/equal_size_replacement (0.50s)
+    --- FAIL: TestSyntheticLogView/larger_replacement (0.50s)
+    --- FAIL: TestSyntheticLogView/exact_boundary (0.00s)
+    --- FAIL: TestSyntheticLogView/partial_only (0.00s)
+    --- PASS: TestSyntheticLogView/partial_then_complete (0.00s)
+    --- PASS: TestSyntheticLogView/no_final_newline (0.00s)
+    --- PASS: TestSyntheticLogView/empty_lines (0.00s)
+    --- FAIL: TestSyntheticLogView/partial_error (0.00s)
+    --- PASS: TestSyntheticLogView/complete_error (0.00s)
+FAIL
+FAIL	fixture	1.383s
+FAIL
+exit=1
+$ go test -count=5 -benchtime=80x -benchmem -run ^$ -bench . .
+goos: darwin
+goarch: arm64
+pkg: fixture
+cpu: Apple M1 Max
+BenchmarkSnapshot-2      	      80	   1386500 ns/op	 1573307 B/op	       9 allocs/op
+BenchmarkSnapshot-2      	      80	   2985277 ns/op	 1573305 B/op	       9 allocs/op
+BenchmarkSnapshot-2      	      80	   1899087 ns/op	 1573371 B/op	       9 allocs/op
+BenchmarkSnapshot-2      	      80	   1763856 ns/op	 1573305 B/op	       9 allocs/op
+BenchmarkSnapshot-2      	      80	   2080668 ns/op	 1573304 B/op	       9 allocs/op
+BenchmarkLatestError-2   	      80	  16133912 ns/op	 1167472 B/op	   65562 allocs/op
+BenchmarkLatestError-2   	      80	  16394391 ns/op	 1167472 B/op	   65562 allocs/op
+BenchmarkLatestError-2   	      80	  11639804 ns/op	 1167472 B/op	   65562 allocs/op
+BenchmarkLatestError-2   	      80	  10469967 ns/op	 1167471 B/op	   65562 allocs/op
+BenchmarkLatestError-2   	      80	  10352074 ns/op	 1167472 B/op	   65562 allocs/op
+BenchmarkNoError-2       	      80	  11734755 ns/op	 1167470 B/op	   65563 allocs/op
+BenchmarkNoError-2       	      80	  10287856 ns/op	 1167470 B/op	   65563 allocs/op
+BenchmarkNoError-2       	      80	  10439403 ns/op	 1167473 B/op	   65563 allocs/op
+BenchmarkNoError-2       	      80	  10036205 ns/op	 1167472 B/op	   65563 allocs/op
+BenchmarkNoError-2       	      80	   9827061 ns/op	 1167477 B/op	   65563 allocs/op
+PASS
+ok  	fixture	10.776s
+exit=0

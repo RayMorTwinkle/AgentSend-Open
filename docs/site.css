@@ -1,0 +1,137 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f4ed;
+  --ink: #151e27;
+  --muted: #505952;
+  --blue: #233fbe;
+  --line: #c8c9be;
+  --orange: #ba3d17;
+  font-family: Inter, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding: 24px; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+a { color: inherit; text-underline-offset: .27em; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #e85e22; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 12px; top: -100px; z-index: 2; padding: 14px; background: white; }
+.skip:focus { top: 8px; }
+.wrap { width: min(1320px, 89%); margin-inline: auto; }
+.mast, .mast nav, .wordmark, .ctas, .primary, .actions, footer, .term-head, .manifest-top, .manifest-route, figcaption, .rail { display: flex; align-items: center; }
+.mast { min-height: 78px; justify-content: space-between; border-bottom: 1px solid var(--ink); }
+.wordmark { gap: .25em; font-size: 25px; font-weight: 760; letter-spacing: -.07em; text-decoration: none; }
+.brandmark { display: grid; place-items: center; width: 31px; height: 31px; background: var(--blue); color: #fff; font: bold 25px/1 ui-monospace, monospace; transform: rotate(-3deg); margin-right: 7px; }
+.edition { color: var(--blue); font: 12px/1.1 ui-monospace, monospace; align-self: flex-start; margin: 4px 0 0 4px; letter-spacing: -.02em; }
+.mast nav { gap: clamp(16px,3vw,42px); font-size: 14px; }
+.mast nav a { text-decoration: none; padding-block: 13px; }
+.mast nav a:hover, .textlink:hover, footer a:hover { color: var(--blue); text-decoration: underline; }
+.hero { display: grid; grid-template-columns: 1fr 1.04fr; align-items: stretch; gap: clamp(20px,4vw,80px); margin-block: clamp(26px,3.5vw,58px) 0; padding-bottom: clamp(32px,4vw,65px); border-bottom: 1px solid var(--ink); }
+.hero-copy { align-self: center; padding: 15px 0; }
+.kicker, .manifest-top, .term-head, figcaption, .state-label { font: 600 11px/1.65 ui-monospace, "PingFang SC", monospace; letter-spacing: .09em; }
+.kicker { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--blue); }
+.kicker i { width: 22px; height: 3px; background: currentColor; }
+h1 { font-size: clamp(56px,5.55vw,91px); line-height: 1.13; letter-spacing: -.065em; font-weight: 740; margin: clamp(20px,2.4vw,38px) 0 21px; }
+h1 em { font-style: normal; color: var(--blue); }
+.intro { font-size: clamp(16px,1.18vw,20px); line-height: 1.85; max-width: 29em; color: #434944; }
+.ctas { gap: 24px; margin-top: 30px; flex-wrap: wrap; }
+.primary { display: inline-flex; justify-content: space-between; gap: 20px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: 15px; font-weight: 550; padding: 13px 20px; text-decoration: none; }
+.primary:hover { background: var(--blue); border-color: var(--blue); }
+.primary:disabled { cursor: progress; opacity: .7; }
+.textlink, .sub { font-size: 14px; }
+.cover { display: flex; flex-direction: column; margin: 0; min-width: 0; background: #1537ae; color: white; }
+.cover img { display: block; width: 100%; flex: 1; min-height: 0; max-height: 520px; object-fit: cover; }
+figcaption { justify-content: space-between; padding: 10px 17px; border-top: 1px solid #ffffff50; }
+.section { padding-block: clamp(44px,5.5vw,86px); }
+.section-head { display: grid; grid-template-columns: 1.05fr .95fr; gap: 6vw; align-items: end; margin: 16px 0 26px; }
+h2 { font-size: clamp(33px,3.65vw,57px); line-height: 1.18; letter-spacing: -.058em; margin: 0; }
+.section-head p, .findings p, .band-grid p:not(.kicker) { margin: 0; font-size: 15px; line-height: 1.85; color: var(--muted); }
+.workbench { display: grid; grid-template-columns: .78fr 1.22fr; border: 1px solid var(--ink); }
+.manifest, .station { padding: clamp(22px,3.3vw,48px); }
+.manifest { background: #e2e4d9; border-right: 1px dashed #818976; position: relative; }
+.manifest-top, .manifest-route, .term-head { justify-content: space-between; }
+.manifest-top { padding-bottom: 14px; border-bottom: 1px solid #969c8f; }
+.papericon { width: 36px; height: 44px; border: 2px solid var(--blue); transform: rotate(-8deg); display: grid; align-content: center; gap: 4px; padding: 6px; margin-block: 26px 14px; background: var(--paper); }
+.papericon i { height: 2px; background: var(--blue); }
+.papericon i:last-child { width: 55%; }
+.manifest h3 { margin: 0 0 19px; font: 600 clamp(24px,2.2vw,35px)/1.15 ui-monospace, monospace; letter-spacing: -.06em; overflow-wrap: anywhere; }
+.manifest p { margin: 0; color: var(--muted); font-size: 12px; }
+.manifest pre { font: 14px/1.55 ui-monospace,"PingFang SC",monospace; white-space: pre-wrap; margin: 6px 0 20px; }
+.manifest-route { border-top: 1px solid #969c8f; padding-top: 12px; font: 14px/1.3 ui-monospace,monospace; }
+.manifest-route span { color: var(--blue); font-size: 24px; }
+.station { background: #fbfbf5; display: flex; flex-direction: column; align-items: flex-start; }
+.rail { position: relative; list-style: none; margin: 0 0 27px; padding: 0; gap: 0; width: 100%; justify-content: space-between; }
+.rail:before { content: ""; position: absolute; top: 6px; left: 5%; right: 5%; border-top: 1px solid var(--line); }
+.rail li { position: relative; text-align: center; color: var(--muted); font-size: 12px; }
+.rail li:before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 8px; border: 1px solid #747a70; background: #fbfbf5; transform: rotate(45deg); }
+.rail li.past:before, .rail li[aria-current]:before { background: var(--blue); border-color: var(--blue); }
+.rail li[aria-current] { color: var(--blue); font-weight: 700; }
+.state-label { color: var(--orange); margin: 0 0 7px; }
+.station h3 { font-size: clamp(23px,2.4vw,36px); line-height: 1.3; letter-spacing: -.04em; margin: 0; }
+#explain { color: var(--muted); font-size: 15px; line-height: 1.75; margin: 10px 0 18px; }
+.actions { margin-top: auto; gap: 14px; flex-wrap: wrap; }
+.sub { color: var(--blue); border: 0; border-bottom: 1px solid currentColor; background: transparent; padding: 6px 0; text-decoration: none; }
+#digest-box { max-width: 100%; font-size: 12px; }
+#digest-box p { margin: 0 0 10px; }
+#digest-box code { display: block; overflow-wrap: anywhere; color: var(--blue); }
+.ink-band { background: #142735; color: #fff; }
+.band-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; }
+.band-grid .kicker, .lightlink { color: #bfd3ff; }
+.band-grid h2 { margin: 18px 0; }
+.band-grid p:not(.kicker) { color: #d2dbdc; max-width: 32em; }
+.lightlink { display: inline-block; margin-top: 14px; font-size: 14px; }
+.terminal { border: 1px solid #8c9fa8; background: #0d1d29; min-width: 0; }
+.term-head { border-bottom: 1px solid #536772; padding: 8px 18px; }
+.term-head button { border: 1px solid #81939e; background: transparent; color: white; font-size: 12px; padding: 7px 13px; }
+.terminal pre { white-space: pre-wrap; padding: 6px 24px; font: 500 clamp(22px,2.3vw,37px)/1.4 ui-monospace,monospace; letter-spacing: -.06em; }
+.prompt { color: #ff8664; }
+.term-foot { padding: 0 24px 20px; color: #bacad0; font-size: 13px; line-height: 1.7; }
+#copy-status:not(:empty) { display: block; padding: 0 24px 16px; }
+.findings { margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; }
+.findings article { border-top: 2px solid var(--ink); padding-top: 15px; }
+.findings h3 { margin: 0 0 9px; font-size: 22px; }
+.findings a { display: inline-block; margin-top: 13px; color: var(--blue); }
+#film { border-top: 1px solid var(--ink); }
+video { background: #121d2a; display: block; width: 100%; aspect-ratio: 16/9; }
+footer { justify-content: space-between; border-top: 1px solid var(--ink); min-height: 75px; gap: 14px; font: 13px/1.6 ui-monospace,"PingFang SC",monospace; }
+@media (max-width: 780px) {
+ .wrap { width: min(90%,650px); }
+ .hero, .section-head, .band-grid { grid-template-columns: 1fr; }
+ .hero { gap: 28px; }
+ .hero-copy { padding-bottom: 0; }
+ .cover img { max-height: 340px; aspect-ratio: 1.6; }
+ .section-head { align-items: start; gap: 13px; }
+ .band-grid { gap: 30px; }
+ h1 { font-size: clamp(52px,11vw,73px); }
+ .rail { margin-bottom: 24px; }
+}
+@media (max-width: 570px) {
+ .mast { min-height: 62px; gap: 12px; }
+ .wordmark { font-size: 21px; }
+ .edition { font-size: 10px; margin-left: 1px; }
+ .brandmark { width: 24px; height: 24px; font-size: 21px; margin-right: 3px; }
+ .mast nav { gap: 14px; font-size: 12px; }
+ .mast nav a:nth-child(2) { display: none; }
+ .cover img { max-height: 250px; }
+ .workbench, .findings { grid-template-columns: 1fr; }
+ .manifest { border-right: 0; border-bottom: 1px dashed #818976; }
+ .findings { gap: 22px; }
+ .ctas { margin-top: 22px; }
+ .rail { width: min(100%,400px); }
+ .band-grid h2 br { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.trace { margin-top: 32px; padding: clamp(18px,3vw,36px); border: 1px solid var(--line); background: #eeeee5; }
+.trace-control { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+.trace-control h3 { font-size: 20px; margin: 0 auto 0 0; }
+.trace-control label { font-size: 13px; }
+.trace-control select { padding: 7px 10px; background: var(--paper); color: var(--ink); font: inherit; border: 1px solid var(--line); }
+#trace-input { margin: 18px 0 12px; font-size: 14px; line-height: 1.7; }
+.trace-pair { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.trace-pair p { font-size: 12px; color: var(--muted); }
+.trace-pair pre { font: 15px/1.4 ui-monospace,"PingFang SC",monospace; min-height: 64px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trace-pair>div:last-child pre { color: var(--blue); }
+.trace a { font-size: 13px; margin-right: 18px; }
+@media(max-width:570px){.trace-control h3{width:100%;}.trace-control{gap:10px;}}

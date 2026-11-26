@@ -1,0 +1,5 @@
+/agentsend-open
+/agentsend-open.exe
+/.agentsend-open/
+mailbox.sqlite*
+.DS_Store

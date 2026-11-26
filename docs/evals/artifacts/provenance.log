@@ -1,0 +1,12 @@
+$ git rev-parse backup1126
+f2fd12f331244a31b0701a7c788acf36e6d1e48a
+exit=0
+$ git rev-parse cb4956e
+cb4956eec7ff43bfed060725cc42c08ff118ad10
+exit=0
+$ git diff --exit-code backup1126 cb4956e -- release/internal/service release/go.mod release/go.sum
+exit=0
+sha256 52e1dced6809142ea59139ae5383ea7bfe49f2a2d47b7776f3f6465dbfbfb812 backup1126:release/internal/service/tail.go
+sha256 52e1dced6809142ea59139ae5383ea7bfe49f2a2d47b7776f3f6465dbfbfb812 cb4956e:release/internal/service/tail.go
+sha256 52e1dced6809142ea59139ae5383ea7bfe49f2a2d47b7776f3f6465dbfbfb812 docs/evals/artifacts/legacy-tail.go.txt
+sha256 a368d3514001dd06856380934eb40230158ac33ec8e803bd87e2aa6534da8516 release/internal/logview/tail.go

@@ -1,0 +1,3 @@
+$ agentsend service logs -f (synthetic home, equal-length rename)
+observed=b'old\n' expected=b'old\nnew\n'
+FAIL

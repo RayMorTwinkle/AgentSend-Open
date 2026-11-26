@@ -1,0 +1,61 @@
+{
+  "fixture_sha256": "e943fd58357f55555c11d5c258f85e95d4c7410d1d43c33e8fb3ad7688527292",
+  "before": {
+    "cases": {
+      "equal_size_replacement": "FAIL",
+      "larger_replacement": "FAIL",
+      "exact_boundary": "FAIL",
+      "partial_only": "FAIL",
+      "partial_then_complete": "PASS",
+      "no_final_newline": "PASS",
+      "empty_lines": "PASS",
+      "partial_error": "FAIL",
+      "complete_error": "PASS"
+    },
+    "passed": 4,
+    "total": 9,
+    "medians": {
+      "Snapshot": {
+        "B/op": 1573305,
+        "allocs/op": 9
+      },
+      "LatestError": {
+        "B/op": 1167472,
+        "allocs/op": 65562
+      },
+      "NoError": {
+        "B/op": 1167472,
+        "allocs/op": 65563
+      }
+    }
+  },
+  "after": {
+    "cases": {
+      "equal_size_replacement": "PASS",
+      "larger_replacement": "PASS",
+      "exact_boundary": "PASS",
+      "partial_only": "PASS",
+      "partial_then_complete": "PASS",
+      "no_final_newline": "PASS",
+      "empty_lines": "PASS",
+      "partial_error": "PASS",
+      "complete_error": "PASS"
+    },
+    "passed": 9,
+    "total": 9,
+    "medians": {
+      "Snapshot": {
+        "B/op": 262552,
+        "allocs/op": 5
+      },
+      "LatestError": {
+        "B/op": 262560,
+        "allocs/op": 6
+      },
+      "NoError": {
+        "B/op": 472269,
+        "allocs/op": 65541
+      }
+    }
+  }
+}

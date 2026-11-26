@@ -1,0 +1,41 @@
+$ go version
+go version go1.25.0 darwin/arm64
+$ go build ./...
+$ go vet ./...
+$ go test -count=1 ./...
+ok  	github.com/RayMorTwinkle/AgentSend-Open	1.318s
+ok  	github.com/RayMorTwinkle/AgentSend-Open/internal/logview	0.591s
+$ go test -race -count=1 ./...
+ok  	github.com/RayMorTwinkle/AgentSend-Open	3.252s
+ok  	github.com/RayMorTwinkle/AgentSend-Open/internal/logview	1.337s
+$ go run . demo
+{
+  "backend": "local",
+  "bytes": 41,
+  "delivery_id": "dlv_FQ4VXBYNNTBQZ36PC34D2XC2BM",
+  "download_sha256": "5c21f75a5ad55f6c5c627b34ba7860d1f8a8714e4823610fb6f3ab1ab3ec6d46",
+  "receipts_newest_first": [
+    {
+      "delivery_id": "dlv_FQ4VXBYNNTBQZ36PC34D2XC2BM",
+      "actor": "bob",
+      "state": "downloaded",
+      "at_unix": 1795694815
+    },
+    {
+      "delivery_id": "dlv_FQ4VXBYNNTBQZ36PC34D2XC2BM",
+      "actor": "bob",
+      "state": "approved",
+      "at_unix": 1795694815
+    },
+    {
+      "delivery_id": "dlv_FQ4VXBYNNTBQZ36PC34D2XC2BM",
+      "actor": "alice",
+      "state": "pending",
+      "at_unix": 1795694815
+    }
+  ],
+  "recipient": "bob",
+  "sender": "alice",
+  "source_sha256": "5c21f75a5ad55f6c5c627b34ba7860d1f8a8714e4823610fb6f3ab1ab3ec6d46",
+  "state": "downloaded"
+}

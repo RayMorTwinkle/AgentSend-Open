@@ -1,0 +1,135 @@
+package fixture
+
+import (
+	"bytes"
+	"context"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	reader "fixture/reader"
+)
+
+const window = 256 << 10
+
+func fixture(b testing.TB, text string) string {
+	b.Helper()
+	path := filepath.Join(b.TempDir(), "sample")
+	if err := os.WriteFile(path, []byte(text), 0600); err != nil {
+		b.Fatal(err)
+	}
+	return path
+}
+
+type observe struct {
+	output  bytes.Buffer
+	onWrite func(string) error
+}
+
+func (w *observe) Write(p []byte) (int, error) {
+	n, err := w.output.Write(p)
+	if err == nil {
+		err = w.onWrite(w.output.String())
+	}
+	return n, err
+}
+
+func TestSyntheticLogView(t *testing.T) {
+	for _, tc := range []struct{ name, replacement string }{
+		{"equal_size_replacement", "new\n"},
+		{"larger_replacement", "new\nadditional\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const old = "old\n"
+			want := old + tc.replacement
+			path := fixture(t, old)
+			next := fixture(t, tc.replacement)
+			ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+			defer cancel()
+			out := observe{onWrite: func(s string) error {
+				if s == old {
+					return os.Rename(next, path)
+				}
+				if s == want {
+					cancel()
+				}
+				return nil
+			}}
+			if err := reader.Logs(ctx, &out, path, 3, true, time.Millisecond); err != nil {
+				t.Fatal(err)
+			}
+			if got := out.output.String(); got != want {
+				t.Fatalf("stream = %q, want %q", got, want)
+			}
+		})
+	}
+	row := "first\n" + strings.Repeat("z", window-len("first\n\nend\n")) + "\nend\n"
+	for _, tc := range []struct{ name, file, want string }{
+		{"exact_boundary", "older\n" + row, row},
+		{"partial_only", strings.Repeat("z", window+8), ""},
+		{"partial_then_complete", strings.Repeat("z", window+8) + "\nend\n", "end\n"},
+		{"no_final_newline", "alpha\nbeta", "alpha\nbeta\n"},
+		{"empty_lines", "alpha\n\nbeta\n", "alpha\n\nbeta\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			if err := reader.Logs(context.Background(), &out, fixture(t, tc.file), 3, false, time.Millisecond); err != nil {
+				t.Fatal(err)
+			}
+			if got := out.String(); got != tc.want {
+				t.Fatalf("output differs: got %d bytes, want %d", len(got), len(tc.want))
+			}
+		})
+	}
+	for _, tc := range []struct{ name, file, want string }{
+		{"partial_error", strings.Repeat("z", window) + "error\nready\n", ""},
+		{"complete_error", "ready\nerror one\nFATAL two\r\nend\n", "FATAL two"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := reader.LastError(fixture(t, tc.file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("error line differs: got %d bytes, want %d", len(got), len(tc.want))
+			}
+		})
+	}
+}
+
+// Both benchmarks include opening and reading the same 256 KiB local fixture.
+func BenchmarkSnapshot(b *testing.B) {
+	path := fixture(b, strings.Repeat("ok!\n", window/4))
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if err := reader.Logs(context.Background(), io.Discard, path, 3, false, time.Millisecond); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+func BenchmarkLatestError(b *testing.B) {
+	path := fixture(b, strings.Repeat("ok!\n", (window-8)/4)+"error x\n")
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if got, err := reader.LastError(path); err != nil || got != "error x" {
+			b.Fatalf("got %q err %v", got, err)
+		}
+	}
+}
+
+// With no matching line the reader has to search the whole window.
+func BenchmarkNoError(b *testing.B) {
+	path := fixture(b, strings.Repeat("ok!\n", window/4))
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if got, err := reader.LastError(path); err != nil || got != "" {
+			b.Fatalf("got %q err %v", got, err)
+		}
+	}
+}

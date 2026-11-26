@@ -1,0 +1,169 @@
+package service
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"strings"
+	"time"
+)
+
+// maxTailBytes caps how much of the log is read for the initial tail, so a
+// multi-GB serve.log does not have to be slurped.
+const maxTailBytes = 256 << 10
+
+// writeTail writes the last lines lines of path to w and returns the file
+// offset the caller should continue from when following.
+func writeTail(w io.Writer, path string, lines int, maxBytes int64) (int64, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return 0, fmt.Errorf("%w: %s（daemon 尚未产生日志，serve 可能没跑过）", fs.ErrNotExist, path)
+		}
+		return 0, fmt.Errorf("open %s: %w", path, err)
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return 0, fmt.Errorf("stat %s: %w", path, err)
+	}
+	size := fi.Size()
+	offset := int64(0)
+	if size > maxBytes {
+		offset = size - maxBytes
+	}
+	if _, err := f.Seek(offset, io.SeekStart); err != nil {
+		return 0, fmt.Errorf("seek %s: %w", path, err)
+	}
+	buf := make([]byte, size-offset)
+	if _, err := io.ReadFull(f, buf); err != nil && !errors.Is(err, io.ErrUnexpectedEOF) && !errors.Is(err, io.EOF) {
+		return 0, fmt.Errorf("read %s: %w", path, err)
+	}
+	if _, err := io.WriteString(w, lastLines(string(buf), lines, offset > 0)); err != nil {
+		return 0, err
+	}
+	return size, nil
+}
+
+// lastLines returns the final n lines of s, each terminated by "\n".
+// truncated drops the first line, which is partial when s starts mid-file
+// because of the byte cap.
+func lastLines(s string, n int, truncated bool) string {
+	if n <= 0 || s == "" {
+		return ""
+	}
+	s = strings.TrimSuffix(s, "\n")
+	lines := strings.Split(s, "\n")
+	if truncated && len(lines) > 1 {
+		lines = lines[1:]
+	}
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
+	}
+	return strings.Join(lines, "\n") + "\n"
+}
+
+// followFile streams appended bytes from path to w until ctx is done. The
+// file is re-opened when it appears after the follow started (the daemon may
+// be started by the same `service install` run).
+func followFile(ctx context.Context, w io.Writer, path string, offset int64, interval time.Duration) error {
+	if interval <= 0 {
+		interval = DefaultFollowInterval
+	}
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+		}
+		fi, err := os.Stat(path)
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			}
+			return fmt.Errorf("stat %s: %w", path, err)
+		}
+		if fi.Size() < offset {
+			offset = 0 // log rotated/truncated: start over
+		}
+		if fi.Size() == offset {
+			continue
+		}
+		f, err := os.Open(path)
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			}
+			return fmt.Errorf("open %s: %w", path, err)
+		}
+		if _, err := f.Seek(offset, io.SeekStart); err != nil {
+			f.Close()
+			return fmt.Errorf("seek %s: %w", path, err)
+		}
+		n, err := io.Copy(w, f)
+		f.Close()
+		if err != nil {
+			return fmt.Errorf("read %s: %w", path, err)
+		}
+		offset += n
+	}
+}
+
+// errorMarkers are the log fragments that make a line interesting to
+// `service status` (spec §5 S14: status 显示…最近错误行).
+var errorMarkers = []string{"error", "fatal", "panic", "failed", "failure", "✗", "level=err"}
+
+// lastErrorLine returns the last line of log data that looks like an error,
+// or "" when there is none. It is pure so the status output can be tested
+// without a daemon.
+func lastErrorLine(data string) string {
+	sc := bufio.NewScanner(strings.NewReader(data))
+	sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+	found := ""
+	for sc.Scan() {
+		line := strings.TrimRight(sc.Text(), "\r")
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		if containsAny(line, errorMarkers...) {
+			found = line
+		}
+	}
+	return found
+}
+
+// logErrorLine reads the tail of path and returns its last error-looking
+// line. Errors are reported as ("", err) only for unexpected I/O problems; a
+// missing log file simply means "nothing to report yet".
+func logErrorLine(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return "", nil
+		}
+		return "", fmt.Errorf("open %s: %w", path, err)
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return "", fmt.Errorf("stat %s: %w", path, err)
+	}
+	offset := int64(0)
+	if fi.Size() > maxTailBytes {
+		offset = fi.Size() - maxTailBytes
+	}
+	if _, err := f.Seek(offset, io.SeekStart); err != nil {
+		return "", fmt.Errorf("seek %s: %w", path, err)
+	}
+	buf, err := io.ReadAll(f)
+	if err != nil {
+		return "", fmt.Errorf("read %s: %w", path, err)
+	}
+	return lastErrorLine(string(buf)), nil
+}

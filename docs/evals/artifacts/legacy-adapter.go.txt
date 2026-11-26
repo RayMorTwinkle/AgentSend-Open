@@ -1,0 +1,33 @@
+package service
+
+import (
+	"context"
+	"io"
+	"strings"
+	"time"
+)
+
+// Defaults and delegation mirror Manager.Logs in the baseline service.go.
+// This adapter replaces only the supervisor and its configured path.
+const DefaultFollowInterval = 200 * time.Millisecond
+
+func Logs(ctx context.Context, w io.Writer, path string, lines int, follow bool, interval time.Duration) error {
+	offset, err := writeTail(w, path, lines, maxTailBytes)
+	if err != nil || !follow {
+		return err
+	}
+	return followFile(ctx, w, path, offset, interval)
+}
+
+func LastError(path string) (string, error) { return logErrorLine(path) }
+
+// Included from the baseline runner.go because tail.go calls it.
+func containsAny(hay string, subs ...string) bool {
+	hay = strings.ToLower(hay)
+	for _, s := range subs {
+		if s != "" && strings.Contains(hay, strings.ToLower(s)) {
+			return true
+		}
+	}
+	return false
+}
